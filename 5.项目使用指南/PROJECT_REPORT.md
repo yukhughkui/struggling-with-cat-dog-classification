@@ -4,6 +4,8 @@
 > 任务：二分类（cat / dog），统一 224×224，ImageNet 均值方差归一化，必须使用数据增强
 > 环境：Python 3.10 / PyTorch 2.7.1+cu118 / torchvision 0.22.1 / RTX 4070 Laptop 8GB
 > 复现：见文末命令；所有随机种子固定，划分索引固定
+>
+> **关于路径**：文中 `outputs/...` 均指**仓库根目录**下的 `outputs/`，是运行时生成的产物目录（权重、曲线、混淆矩阵、逐 run 明细），**不随仓库提交**；跑完第 9 节的命令即可重新生成。本文是原始报告 `outputs/PROJECT_REPORT.md` 在仓库中的归档副本。
 
 ---
 
@@ -139,7 +141,13 @@ project/
 | E7 | GAP 轻量版 | 0.848M | **91.67% ± 0.53%** | 91.52% ± 1.14% | 8.5 ± 0.1 min | 12.0 |
 | E7 | Flatten + 大 FC | 26.407M | 90.76% ± 4.68% | 90.86% ± 4.59% | 8.2 ± 2.3 min | 10.3 |
 
-原始逐 run 数据：`outputs/summary/runs.csv`；汇总表：`outputs/summary/experiment_summary.csv`。
+原始逐 run 数据：`outputs/summary/runs.csv`；汇总表：`outputs/summary/experiment_summary.csv`（均为运行产物，未入库）。
+
+按上表重绘的四组对比图与参数效率图（本仓库已归档）：
+
+![四组对比实验测试准确率](figures/fig_all_experiments.png)
+
+![参数量与精度](figures/fig_params_vs_acc.png)
 
 ### 5.2 E1：数据增强（开 vs 关）
 
@@ -171,16 +179,23 @@ project/
 
 ### 5.6 图表
 
-- 四组对比柱状图（含误差棒）：`outputs/summary/fig_E1.png`、`fig_E2.png`、`fig_E6.png`、`fig_E7.png`
+`summarize.py` 会自动生成的四组对比图（含误差棒），以及每个 run 的训练/验证曲线、混淆矩阵、错误样本：
+
+- 四组对比柱状图：`outputs/summary/fig_E1.png`、`fig_E2.png`、`fig_E6.png`、`fig_E7.png`
 - 每个 run 的训练/验证曲线：`outputs/results/<run_id>/curves.png`
 - 混淆矩阵：`outputs/results/<run_id>/test_cm.png`
 - 高置信度错误样本：`outputs/results/<run_id>/test_errors.png`
+
+上面这些都在 `outputs/` 里、属于运行产物，未随仓库提交。仓库里归档的是**按 §5.1 汇总表重绘**的两张图（`figures/` 目录）：
+
+- `figures/fig_all_experiments.png`：E1/E2/E6/E7 四组测试准确率（均值 ± 标准差）
+- `figures/fig_params_vs_acc.png`：参数量与测试准确率对照（0.848M / 11.178M / 26.407M）
 
 ---
 
 ## 6. 错误分析
 
-每个 run 都输出了 `test_cm.png`（混淆矩阵）与 `test_errors.png`（按预测置信度从高到低排序的前 15 个错误样本）。最佳模型（`resnet_stageB`）的错误以“猫狗同色/同姿态、目标过小、多只动物同框、遮挡”为主，具体案例见：
+每个 run 都输出了 `test_cm.png`（混淆矩阵）与 `test_errors.png`（按预测置信度从高到低排序的前 15 个错误样本）。最佳模型（`resnet_stageB`）的错误以“猫狗同色/同姿态、目标过小、多只动物同框、遮挡”为主，具体案例见（均为运行产物，跑完复现命令后生成）：
 
 - `outputs/results/resnet_stageB_s42/test_errors.png`
 - `outputs/results/resnet_stageB_s42/test_cm.png`
@@ -263,3 +278,7 @@ python summarize.py
 - 预训练权重：PyTorch torchvision 官方 `ResNet18_Weights.IMAGENET1K_V1`
 - 数据管道与迁移学习写法参考课程 Notebook Part 7 / Part 8；自搭 CNN 参考 `cifar10_cnn_solution.ipynb` 并针对 224×224 重新设计
 - 其余训练、评估、实验编排代码为本项目自行实现
+
+---
+
+上一章：[4.代码精讲](../4.代码精讲/05-代码讲解-00-整体.md) ｜ 另见：[换机器运行指南](16-换机器运行指南.md)、[答辩问答速记](17-答辩问答速记.md) ｜ 回到 [仓库首页](../README.md)
